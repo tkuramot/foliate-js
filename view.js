@@ -259,6 +259,10 @@ export class View extends HTMLElement {
             this.renderer = document.createElement('foliate-paginator')
         }
         this.renderer.setAttribute('exportparts', 'head,foot,filter')
+        // forward the `sandbox` attribute so embedders can restrict
+        // the content iframes (see paginator.js and fixed-layout.js)
+        if (this.hasAttribute('sandbox'))
+            this.renderer.setAttribute('sandbox', this.getAttribute('sandbox'))
         this.renderer.addEventListener('load', e => this.#onLoad(e.detail))
         this.renderer.addEventListener('relocate', e => this.#onRelocate(e.detail))
         this.renderer.addEventListener('create-overlayer', e =>

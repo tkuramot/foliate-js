@@ -83,7 +83,10 @@ export class FixedLayout extends HTMLElement {
         })
         // `allow-scripts` is needed for events because of WebKit bug
         // https://bugs.webkit.org/show_bug.cgi?id=218086
-        iframe.setAttribute('sandbox', 'allow-same-origin allow-scripts')
+        // a `sandbox` attribute on the renderer overrides the default,
+        // so embedders not affected by the bug can drop `allow-scripts`
+        iframe.setAttribute('sandbox',
+            this.getAttribute('sandbox') ?? 'allow-same-origin allow-scripts')
         iframe.setAttribute('scrolling', 'no')
         iframe.setAttribute('part', 'filter')
         this.#root.append(element)
