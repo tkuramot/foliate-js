@@ -1,4 +1,5 @@
 import './view.js'
+import { makeBook } from './make-book.js'
 import { createTOCView } from './ui/tree.js'
 import { createMenu } from './ui/menu.js'
 import { Overlayer } from './overlayer.js'
@@ -106,7 +107,7 @@ class Reader {
     async open(file) {
         this.view = document.createElement('foliate-view')
         document.body.append(this.view)
-        await this.view.open(file)
+        await this.view.open(await makeBook(file))
         this.view.addEventListener('load', this.#onLoad.bind(this))
         this.view.addEventListener('relocate', this.#onRelocate.bind(this))
 

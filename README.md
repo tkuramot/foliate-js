@@ -54,6 +54,7 @@ To get started, clone the repo and import `view.js`:
 
 ```js
 import './foliate-js/view.js'
+import { makeBook } from './foliate-js/make-book.js'
 
 const view = document.createElement('foliate-view')
 document.body.append(view)
@@ -63,9 +64,9 @@ view.addEventListener('relocate', e => {
     console.log(e.detail)
 })
 
-// can open a File/Blob object or a URL
-// or any object that implements the "book" interface
-await view.open('example.epub')
+// `makeBook()` can open a File/Blob object or a URL;
+// `view.open()` takes any object that implements the "book" interface
+await view.open(await makeBook('example.epub'))
 await view.goTo(/* path, section index, or CFI */)
 ```
 
@@ -125,15 +126,15 @@ Reading Zip-based formats requires adapting an external library. Both `epub.js` 
 - `.loadBlob(filename)`: given the path, returns the file as a `Blob` object. May be async.
 - `.getSize(filename)`: returns the file size in bytes. Used to set the `.size` property for `.sections` (see above).
 
-In `view.js`, this is implemented using [zip.js](https://github.com/gildas-lormeau/zip.js), which is highly recommended because it seems to be the only library that supports random access for `File` objects (as well as HTTP range requests).
+In `make-book.js`, this is implemented using [zip.js](https://github.com/gildas-lormeau/zip.js), which is highly recommended because it seems to be the only library that supports random access for `File` objects (as well as HTTP range requests).
 
-One advantage of having such an interface is that one can easily use it for reading unarchived files as well. For example, `view.js` has a loader that allows you to open unpacked EPUBs as directories.
+One advantage of having such an interface is that one can easily use it for reading unarchived files as well. For example, `make-book.js` has a loader that allows you to open unpacked EPUBs as directories.
 
 ### Mobipocket and Kindle Files
 
 It can read both MOBI and KF8 (.azw3, and combo .mobi files) from a `File` (or `Blob`) object. For MOBI files, it decompresses all text at once and splits the raw markup into sections at every `<mbp:pagebreak>`, instead of outputting one long page for the whole book, which drastically improves rendering performance. For KF8 files, it tries to decompress as little text as possible when loading a section, but it can still be quite slow due to the slowness of the current HUFF/CDIC decompressor implementation. In all cases, images and other resources are not loaded until they are needed.
 
-Note that KF8 files can contain fonts that are zlib-compressed. They need to be decompressed with an external library. `view.js` uses [fflate](https://github.com/101arrowz/fflate) to decompress them.
+Note that KF8 files can contain fonts that are zlib-compressed. They need to be decompressed with an external library. `make-book.js` uses [fflate](https://github.com/101arrowz/fflate) to decompress them.
 
 ### PDF and Other Fixed-Layout Formats
 
